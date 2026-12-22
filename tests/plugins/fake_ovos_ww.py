@@ -25,6 +25,6 @@ class FakeWakeWord(HotWordEngine):
     def found_wake_word(self):
         return self.found
 
-    def stop(self):
-        if "stop_file" in self.config:
-            Path(self.config["stop_file"]).touch()
+    def shutdown(self):
+        if "shutdown_file" in self.config:
+            Path(self.config["shutdown_file"]).touch()

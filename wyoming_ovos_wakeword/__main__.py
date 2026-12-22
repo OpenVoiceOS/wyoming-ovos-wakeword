@@ -158,7 +158,9 @@ class OVOSWakeWordEventHandler(AsyncEventHandler):
 
         self.cli_args = cli_args
         self.installed_plugins = installed_plugins
-        # one load at a time: a first load can download a model that another load would read
+        # One load at a time, for all hotwords. Two hotwords can use one model: the Vosk plugin
+        # unpacks it in place, and a second load would read the part that is there. A lock for
+        # each plugin is not enough, because a load can go on to a fallback of another plugin.
         self.load_lock = load_lock
         self.client_id = str(time.monotonic_ns())
         self.converter = AudioChunkConverter(rate=16000, width=2, channels=1)
@@ -274,9 +276,9 @@ class OVOSWakeWordEventHandler(AsyncEventHandler):
         _LOGGER.debug("Client disconnected: %s", self.client_id)
         for name, engine in self.models.items():
             try:
-                await asyncio.to_thread(engine.stop)
+                await asyncio.to_thread(engine.shutdown)
             except Exception:
-                _LOGGER.exception("Failed to stop the engine of %s", name)
+                _LOGGER.exception("Failed to shut down the engine of %s", name)
 
     def _get_info(self) -> Info:
         return Info(

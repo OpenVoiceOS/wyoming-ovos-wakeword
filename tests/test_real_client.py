@@ -101,15 +101,15 @@ async def test_load_does_not_block_another_client(start_server):
         assert time.monotonic() - start < 1.5
 
 
-async def test_engine_stops_when_the_client_leaves(start_server, tmp_path):
-    stop_file = tmp_path / "stopped"
-    port = start_server(config=config(tracked={"module": "fake-ww", "stop_file": str(stop_file)}))
+async def test_engine_shuts_down_when_the_client_leaves(start_server, tmp_path):
+    shutdown_file = tmp_path / "shutdown"
+    port = start_server(config=config(tracked={"module": "fake-ww", "shutdown_file": str(shutdown_file)}))
     assert await detect(port, [SILENCE], names=["tracked"]) == [("not-detected", None, None)]
     for _ in range(50):
-        if stop_file.exists():
+        if shutdown_file.exists():
             break
         await asyncio.sleep(0.1)
-    assert stop_file.exists()
+    assert shutdown_file.exists()
 
 
 async def test_load_error_reaches_the_client(start_server):
