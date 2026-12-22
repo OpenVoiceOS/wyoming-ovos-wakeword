@@ -4,6 +4,7 @@ Validates that the Info structure contains correct WakeProgram/WakeModel
 entries based on mycroft.conf hotwords.
 """
 
+import asyncio
 from asyncio import StreamReader, StreamWriter
 from unittest.mock import MagicMock, patch
 
@@ -39,7 +40,9 @@ async def test_info_contains_all_hotwords():
             "hotwords": fake_hotwords,
         }.get(key, default)
 
-        handler = OVOSWakeWordEventHandler(MockArgs(), reader=reader, writer=writer)
+        handler = OVOSWakeWordEventHandler(
+            MockArgs(), {"ovos-ww-plugin-precise-lite", "ovos-ww-plugin-vosk"}, asyncio.Lock(),
+            reader=reader, writer=writer)
         info = handler._get_info()
 
         assert len(info.wake) == 1
@@ -68,7 +71,9 @@ async def test_info_empty_hotwords():
             "hotwords": {},
         }.get(key, default)
 
-        handler = OVOSWakeWordEventHandler(MockArgs(), reader=reader, writer=writer)
+        handler = OVOSWakeWordEventHandler(
+            MockArgs(), {"ovos-ww-plugin-precise-lite", "ovos-ww-plugin-vosk"}, asyncio.Lock(),
+            reader=reader, writer=writer)
         info = handler._get_info()
 
         assert len(info.wake) == 1

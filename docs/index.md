@@ -4,8 +4,8 @@ Expose [OpenVoiceOS](https://openvoiceos.org) wake-word (hotword) plugins as a
 [Wyoming protocol](https://github.com/OHF-voice/wyoming) wake service, for use
 with Home Assistant, Rhasspy, and other Wyoming-compatible voice pipelines.
 
-Every wake word defined under `hotwords` in `mycroft.conf` is advertised, and
-the client can activate any of them. Engines load on demand and get 16 kHz /
+Each wake word under `hotwords` in `mycroft.conf` whose plugin is installed is
+advertised, and the client can activate any of them. Engines load on demand and get 16 kHz /
 16-bit / mono audio. A match sends a `Detection`, and a stream that ends with
 no match sends `NotDetected`.
 

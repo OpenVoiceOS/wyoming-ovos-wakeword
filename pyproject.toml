@@ -14,7 +14,8 @@ authors = [
 requires-python = ">=3.10"
 dependencies = [
     "wyoming>=1.9",
-    "ovos-plugin-manager",
+    "ovos-config>=2.1.1",
+    "ovos-plugin-manager>=2.2.0",
 ]
 classifiers = [
     "Development Status :: 3 - Alpha",

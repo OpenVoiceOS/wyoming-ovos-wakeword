@@ -1,0 +1,2 @@
+[opm.wake_word]
+fake-ww = fake_ovos_ww:FakeWakeWord

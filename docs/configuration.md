@@ -18,8 +18,9 @@ CLI flags configure the bridge itself. The **wake words** come from
 
 ## Wake words
 
-Wake words are read from `mycroft.conf` under `hotwords`. Every entry is
-advertised in the `Info` response and is selectable by name. The engine for a
+Wake words are read from `mycroft.conf` under `hotwords`. An entry is
+advertised in the `Info` response when its plugin, or the plugin of a
+`fallback_ww`, is installed and `active` is not `false`. The engine for a
 wake word is created the first time it is activated.
 
 ```json
