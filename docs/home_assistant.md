@@ -25,7 +25,7 @@ The wake words come from your `mycroft.conf` `hotwords`. Select one per
 
 - The stream stays open for the whole session. The bridge reports a `Detection`
   the moment a wake word matches and continues listening.
-- Each wake word is reported at most once per audio stream (see
+- Each wake word is reported at most once in two seconds of audio (see
   [protocol](protocol.md)).
 - Audio is converted to 16 kHz / 16-bit / mono internally, so the satellite's
   capture format does not need to match the engine.

@@ -23,16 +23,16 @@ is converted to 16 kHz / 16-bit / mono PCM automatically.
 ## Detection timestamp
 
 `Detection.timestamp` is the elapsed audio in **milliseconds** since the last
-`AudioStart`, accumulated from each chunk's duration. This matches
+`AudioStart`, counted in steps of 128 ms, the chunk that the engines get. This matches
 `wyoming-openwakeword` and still works when the client does not stamp its
 `AudioChunk`s.
 
 ## De-duplication
 
 A wake-word engine can keep matching for several consecutive chunks. To avoid a
-flood of events, each wake word is reported **at most once per stream**. After it
-fires, it is skipped until the next `AudioStart` resets the stream. `AudioStart`
-also resets the audio clock and re-initializes every active engine.
+flood of events, each wake word is reported **at most once in two seconds of
+audio**, as in `wyoming-openwakeword`. `AudioStart` ends this period. It also
+resets the audio clock and re-initializes every active engine.
 
 ## NotDetected
 

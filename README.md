@@ -30,7 +30,7 @@ Expose [OpenVoiceOS](https://openvoiceos.org) wake word (hotword) plugins as a [
 
 - **Multiple simultaneous wake words**: clients select which models to activate through the `Detect` event
 - **Lazy model loading**: hotword engines load on demand and stay cached per connection
-- **All configured hotwords advertised**: every entry under `hotwords` in `mycroft.conf` appears in the Wyoming `Info` response
+- **Usable hotwords advertised**: the Wyoming `Info` response has each entry under `hotwords` in `mycroft.conf` whose plugin, or a fallback, is installed. An entry with `"active": false` is not in it
 - **Zeroconf / mDNS discovery**: optional service announcement on the local network
 - **Error reporting**: failures come back as Wyoming `Error` events
 - **Signal handling**: graceful shutdown on SIGINT/SIGTERM
@@ -93,7 +93,7 @@ Wake word definitions are read from `mycroft.conf` under `hotwords`. The default
 }
 ```
 
-All configured hotwords are advertised via `Describe`/`Info` and are selectable by name.
+The hotwords whose plugin is installed are advertised via `Describe`/`Info` and are selectable by name.
 
 ## Usage
 

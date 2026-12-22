@@ -1,14 +1,17 @@
 """Tests for wake word detection flow with mock engines."""
 
+import asyncio
+import sys
 from asyncio import StreamReader, StreamWriter
-from unittest.mock import MagicMock, patch, PropertyMock
+from types import ModuleType
+from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 from wyoming.audio import AudioChunk, AudioStart, AudioStop
 from wyoming.event import Event
 from wyoming.wake import Detect, Detection, NotDetected
 
-from wyoming_ovos_wakeword.__main__ import OVOSWakeWordEventHandler
+from wyoming_ovos_wakeword.__main__ import OVOSWakeWordEventHandler, main
 
 
 def _streams():
@@ -33,7 +36,8 @@ def _handler(hotwords=None):
             "hotwords": hotwords,
         }.get(key, default)
 
-        return OVOSWakeWordEventHandler(MockArgs(), reader=reader, writer=writer)
+        return OVOSWakeWordEventHandler(
+            MockArgs(), {"test_plugin"}, asyncio.Lock(), reader=reader, writer=writer)
 
 
 @pytest.mark.asyncio
@@ -52,7 +56,7 @@ async def test_detection_sends_detection_event():
 
     handler.write_event = capture
 
-    chunk = AudioChunk(rate=16000, width=2, channels=1, audio=b"\x00\x00" * 160)
+    chunk = AudioChunk(rate=16000, width=2, channels=1, audio=b"\x00\x00" * 2048)
     await handler.handle_event(chunk.event())
 
     detection_events = [e for e in captured if e.type == "detection"]
@@ -62,8 +66,8 @@ async def test_detection_sends_detection_event():
 
 
 @pytest.mark.asyncio
-async def test_detection_sets_flag():
-    """Detection sets _detection flag, suppressing NotDetected."""
+async def test_detection_suppresses_not_detected():
+    """AudioStop after a detection sends no NotDetected."""
     handler = _handler()
     mock_engine = MagicMock()
     mock_engine.found_wake_word.return_value = True
@@ -77,10 +81,8 @@ async def test_detection_sets_flag():
 
     handler.write_event = capture
 
-    chunk = AudioChunk(rate=16000, width=2, channels=1, audio=b"\x00\x00" * 160)
+    chunk = AudioChunk(rate=16000, width=2, channels=1, audio=b"\x00\x00" * 2048)
     await handler.handle_event(chunk.event())
-    assert handler._detection is True
-
     await handler.handle_event(AudioStop().event())
     not_detected = [e for e in captured if e.type == "not-detected"]
     assert len(not_detected) == 0
@@ -126,7 +128,7 @@ async def test_multiple_detectors():
     handler.write_event = capture
 
     await handler.handle_event(
-        AudioChunk(rate=16000, width=2, channels=1, audio=b"\x00\x00" * 160).event()
+        AudioChunk(rate=16000, width=2, channels=1, audio=b"\x00\x00" * 2048).event()
     )
 
     engine_a.update.assert_called_once()
@@ -148,7 +150,6 @@ async def test_unknown_hotword_raises():
 async def test_audio_start_resets_and_loads():
     """AudioStart resets detection state and loads models."""
     handler = _handler()
-    handler.active_detectors = []
     mock_engine = MagicMock()
     handler.models = {"hey_mycroft": mock_engine}
     with patch.object(handler, "load_wakewords") as mock_load:
@@ -156,14 +157,13 @@ async def test_audio_start_resets_and_loads():
             AudioStart(rate=16000, width=2, channels=1).event()
         )
         assert result is True
-        assert handler._detection is False
         mock_load.assert_called_once()
         mock_engine.reset.assert_called_once()
 
 
 def _chunk():
-    # 160 samples @ 16 kHz / 16-bit / mono == 10 ms of audio
-    return AudioChunk(rate=16000, width=2, channels=1, audio=b"\x00\x00" * 160)
+    # 2048 samples @ 16 kHz / 16-bit / mono == 128 ms of audio, one chunk for the engine
+    return AudioChunk(rate=16000, width=2, channels=1, audio=b"\x00\x00" * 2048)
 
 
 @pytest.mark.asyncio
@@ -174,8 +174,6 @@ async def test_detection_timestamp_accumulates_audio_ms():
     engine.found_wake_word.side_effect = [False, False, True]
     handler.models = {"hey_mycroft": engine}
     handler.active_detectors = ["hey_mycroft"]
-    handler._audio_timestamp = 0
-    handler._fired = set()
 
     captured = []
 
@@ -189,19 +187,17 @@ async def test_detection_timestamp_accumulates_audio_ms():
 
     detections = [e for e in captured if e.type == "detection"]
     assert len(detections) == 1
-    assert Detection.from_event(detections[0]).timestamp == 30  # 3 x 10 ms
+    assert Detection.from_event(detections[0]).timestamp == 384  # 3 x 128 ms
 
 
 @pytest.mark.asyncio
-async def test_duplicate_detection_suppressed_within_stream():
-    """A wake word that keeps matching is reported once per stream."""
+async def test_duplicate_detection_suppressed():
+    """A wake word that keeps matching is reported once in the refractory period."""
     handler = _handler()
     engine = MagicMock()
     engine.found_wake_word.return_value = True
     handler.models = {"hey_mycroft": engine}
     handler.active_detectors = ["hey_mycroft"]
-    handler._audio_timestamp = 0
-    handler._fired = set()
 
     captured = []
 
@@ -215,20 +211,19 @@ async def test_duplicate_detection_suppressed_within_stream():
 
     detections = [e for e in captured if e.type == "detection"]
     assert len(detections) == 1
-    # Once fired, the detector is skipped (not fed) for the rest of the stream.
-    assert engine.update.call_count == 1
+    # the engine still gets the audio
+    assert engine.update.call_count == 3
 
 
 @pytest.mark.asyncio
-async def test_audio_start_resets_timestamp_and_fired():
-    """AudioStart zeroes the audio clock and clears the fired set."""
+async def test_audio_start_resets_timestamp_and_reports():
+    """AudioStart zeroes the audio clock and forgets the reports."""
     handler = _handler()
     engine = MagicMock()
     handler.models = {"hey_mycroft": engine}
     handler.active_detectors = ["hey_mycroft"]
     handler._audio_timestamp = 999
-    handler._fired = {"hey_mycroft"}
-    handler._detection = True
+    handler._reported = {"hey_mycroft": 999}
 
     with patch.object(handler, "load_wakewords"):
         await handler.handle_event(
@@ -236,6 +231,20 @@ async def test_audio_start_resets_timestamp_and_fired():
         )
 
     assert handler._audio_timestamp == 0
-    assert handler._fired == set()
-    assert handler._detection is False
+    assert handler._reported == {}
     engine.reset.assert_called_once()
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("uri,host", [("tcp://0.0.0.0:7893", None), ("tcp://192.0.2.1:7893", "192.0.2.1")])
+async def test_zeroconf_does_not_announce_a_wildcard_address(monkeypatch, uri, host):
+    """Home Assistant ignores a service at 0.0.0.0."""
+    # the real module needs the optional zeroconf package
+    module = ModuleType("wyoming.zeroconf")
+    module.HomeAssistantZeroconf = MagicMock()
+    module.HomeAssistantZeroconf.return_value.register_server = AsyncMock()
+    monkeypatch.setitem(sys.modules, "wyoming.zeroconf", module)
+    monkeypatch.setattr(sys, "argv", ["wyoming-ovos-wakeword", "--uri", uri, "--zeroconf"])
+    monkeypatch.setattr("wyoming.server.AsyncTcpServer.run", AsyncMock())
+    await main()
+    assert module.HomeAssistantZeroconf.call_args.kwargs["host"] == host

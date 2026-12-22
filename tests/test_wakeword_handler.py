@@ -3,6 +3,7 @@
 Tests the Wyoming event dispatching logic with mocked hotword engines.
 """
 
+import asyncio
 from asyncio import StreamReader, StreamWriter
 from unittest.mock import MagicMock, patch, AsyncMock
 
@@ -40,7 +41,8 @@ def handler():
             },
         }.get(key, default)
 
-        h = OVOSWakeWordEventHandler(MockArgs(), reader=reader, writer=writer)
+        h = OVOSWakeWordEventHandler(
+            MockArgs(), {"test_plugin"}, asyncio.Lock(), reader=reader, writer=writer)
         return h
 
 
@@ -62,17 +64,20 @@ async def test_detect_sets_active(handler):
 
 @pytest.mark.asyncio
 async def test_detect_no_names_defaults(handler):
-    """Detect without names keeps default detectors."""
-    await handler.handle_event(Detect().event())
+    """Detect without names selects the default detector."""
+    handler.active_detectors = ["other"]
+    with patch.object(handler, "load_wakewords"):
+        await handler.handle_event(Detect().event())
     assert handler.active_detectors == [handler.default_ww]
 
 
 @pytest.mark.asyncio
 async def test_audio_start_resets_state(handler):
-    """AudioStart resets detection flag."""
-    handler._detection = True
+    """AudioStart forgets the reports of the last stream."""
+    handler._reported = {"hey_mycroft": 128}
+    handler.models = {"hey_mycroft": MagicMock()}
     await handler.handle_event(AudioStart(rate=16000, width=2, channels=1).event())
-    assert handler._detection is False
+    assert handler._reported == {}
 
 
 @pytest.mark.asyncio
