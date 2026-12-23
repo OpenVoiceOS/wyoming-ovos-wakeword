@@ -143,3 +143,14 @@ def test_stdio_carries_only_events(server_env):
         env=server_env(config()),
     )
     assert json.loads(result.stdout.splitlines()[0])["type"] == "not-detected"
+
+
+def test_zeroconf_without_its_package_stops_the_start_with_the_remedy(server_env):
+    result = subprocess.run(
+        [sys.executable, "-m", "wyoming_ovos_wakeword", "--uri", "tcp://127.0.0.1:1",
+         "--zeroconf"],
+        capture_output=True, text=True, timeout=60, env=server_env(config()),
+    )
+    assert result.returncode == 1
+    assert result.stderr.splitlines()[-1] == (
+        "--zeroconf needs the zeroconf package: pip install 'wyoming[zeroconf]'")
