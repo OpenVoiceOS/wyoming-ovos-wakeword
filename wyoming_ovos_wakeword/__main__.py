@@ -88,7 +88,10 @@ async def main() -> None:
     if args.zeroconf:
         if not isinstance(server, AsyncTcpServer):
             raise ValueError("Zeroconf requires tcp:// uri")
-        from wyoming.zeroconf import HomeAssistantZeroconf  # optional extra
+        try:
+            from wyoming.zeroconf import HomeAssistantZeroconf
+        except ModuleNotFoundError:
+            sys.exit("--zeroconf needs the zeroconf package: pip install 'wyoming[zeroconf]'")
         await HomeAssistantZeroconf(
             name=args.zeroconf,
             port=server.port,
