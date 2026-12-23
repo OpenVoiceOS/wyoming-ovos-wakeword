@@ -48,7 +48,6 @@ Press **Create**. The other parts of the pipeline are in the same dialog.
 | What you see | Cause | What to do |
 | :--- | :--- | :--- |
 | Home Assistant cannot connect | the server does not listen on an address that Home Assistant reaches | use `tcp://0.0.0.0:7893` and check the firewall |
-| the server stops with `unknown plugin` | the plugin is not installed for the server | run `pip install` in the environment of the server |
 | `--zeroconf` stops with `No module named 'zeroconf'` | the optional package is missing | `pip install "wyoming[zeroconf]"` |
 | no wake word in the list | no `hotwords` entry has an installed plugin | install the plugin of the entry |
 | the first use takes long | the plugin downloads its model | wait for the download |
