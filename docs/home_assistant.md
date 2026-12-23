@@ -48,8 +48,8 @@ Press **Create**. The other parts of the pipeline are in the same dialog.
 | What you see | Cause | What to do |
 | :--- | :--- | :--- |
 | Home Assistant cannot connect | the server does not listen on an address that Home Assistant reaches | use `tcp://0.0.0.0:7893` and check the firewall |
-| the server stops with `Cannot listen on tcp://0.0.0.0:7893` | another program uses the port | stop that program, or use another port here and in Home Assistant |
-| the assistant stops answering, or answers without sound | the server stopped | start the server again. Home Assistant connects to it at the next request |
+| the server stops with `Cannot listen on tcp://0.0.0.0:7893` | the text after the address says it: another program uses the port, or the address is not one of this computer | stop that program or use another port here and in Home Assistant, or use `0.0.0.0` as the address |
+| the wake word does nothing any more | the server stopped | start the server again. Home Assistant connects to it at the next request |
 | `--zeroconf` stops with `--zeroconf needs the zeroconf package` | the optional package is missing | `pip install "wyoming[zeroconf]"` |
 | no wake word in the list | no `hotwords` entry has an installed plugin | install the plugin of the entry |
 | the first use takes long | the plugin downloads its model | wait for the download |
