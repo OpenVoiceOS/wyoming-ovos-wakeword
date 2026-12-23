@@ -32,17 +32,23 @@ the computer that runs the server.
 2. The default OVOS configuration has the wake word `hey_mycroft` for this plugin, so you need no
    configuration file.
 
-3. Start the server, and keep it running:
+3. Start the server:
 
    ```bash
    wyoming-ovos-wakeword --uri tcp://0.0.0.0:7893
    ```
 
+   The server stops when you close the terminal. The first use
+   downloads the model.
+   [ovos-wyoming-docker](https://github.com/OpenVoiceOS/ovos-wyoming-docker) runs the servers as
+   services that start again by themselves.
+
 4. In Home Assistant, open **Settings > Devices & services > Add integration > Wyoming
    Protocol**. In **Host**, give the address of the computer that runs the server. In **Port**,
    give `7893`.
 
-5. Open **Settings > Voice assistants**, select **Add assistant**, and set:
+5. Open **Settings > Voice assistants**, select **Add assistant**, and set the part below.
+   Use one assistant for the three servers of a voice pipeline.
 
    **Add streaming wake word** in the menu of the dialog, then **Wake word engine**:
    `ovos-wakeword-plugins`, and **Wake word**:
