@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.2.1a4](https://github.com/OpenVoiceOS/wyoming-ovos-wakeword/tree/0.2.1a4) (2026-12-22)
+
+[Full Changelog](https://github.com/OpenVoiceOS/wyoming-ovos-wakeword/compare/0.2.1a3...0.2.1a4)
+
 ## [0.2.1a3](https://github.com/OpenVoiceOS/wyoming-ovos-wakeword/tree/0.2.1a3) (2026-09-19)
 
 [Full Changelog](https://github.com/OpenVoiceOS/wyoming-ovos-wakeword/compare/0.2.1a2...0.2.1a3)
