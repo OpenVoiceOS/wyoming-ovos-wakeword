@@ -6,8 +6,7 @@ import os
 import signal
 import sys
 import time
-from pathlib import Path
-from typing import Dict, List, Set, TextIO
+from typing import TextIO
 
 from ovos_config import Configuration
 from ovos_plugin_manager.templates.hotwords import HotWordEngine
@@ -21,8 +20,7 @@ from wyoming.wake import Detect, Detection, NotDetected
 
 from wyoming_ovos_wakeword.version import __version__
 
-_LOGGER = logging.getLogger()
-_DIR = Path(__file__).parent
+_LOGGER = logging.getLogger(__name__)
 
 # The chunk of the OVOS microphone plugins: 128 ms at 16 kHz. Engines are written for it, and
 # some do not detect anything in the 10 ms chunks of Home Assistant.
@@ -32,6 +30,9 @@ _ENGINE_CHUNK_MS = 128
 # Time without a second report of a wake word, as in wyoming-openwakeword. It is a period and
 # not the rest of the stream, because a client can drop a detection and keep the stream.
 _REFRACTORY_MS = 2000
+_ATTRIBUTION = Attribution(
+    name="OpenVoiceOS", url="https://github.com/OpenVoiceOS/ovos-plugin-manager"
+)
 
 
 def _reserve_stdout() -> TextIO:
@@ -87,13 +88,12 @@ async def main() -> None:
     if args.zeroconf:
         if not isinstance(server, AsyncTcpServer):
             raise ValueError("Zeroconf requires tcp:// uri")
-        tcp_server: AsyncTcpServer = server
-        from wyoming.zeroconf import HomeAssistantZeroconf
+        from wyoming.zeroconf import HomeAssistantZeroconf  # optional extra
         await HomeAssistantZeroconf(
             name=args.zeroconf,
-            port=tcp_server.port,
+            port=server.port,
             # clients cannot connect to a wildcard address; None finds the address of this host
-            host=None if tcp_server.host in ("0.0.0.0", "::") else tcp_server.host,
+            host=None if server.host in ("0.0.0.0", "::") else server.host,
         ).register_server()
         _LOGGER.debug("Zeroconf discovery enabled")
 
@@ -105,7 +105,7 @@ async def main() -> None:
 
     def make_handler(reader, writer) -> OVOSWakeWordEventHandler:
         sys.stdout = stdout
-        return OVOSWakeWordEventHandler(args, installed_plugins, load_lock, reader, writer)
+        return OVOSWakeWordEventHandler(installed_plugins, load_lock, reader, writer)
 
     # wyoming opens sys.stdout for stdio:// before it makes the handler
     sys.stdout = events
@@ -115,10 +115,7 @@ async def main() -> None:
         pass
 
 
-# -----------------------------------------------------------------------------
-
-
-def _available_hotwords(installed_plugins: Set[str]) -> Dict[str, dict]:
+def _available_hotwords(installed_plugins: set[str]) -> dict[str, dict]:
     """Hotwords that are not disabled and whose plugin, or a fallback, is installed."""
     hotwords = Configuration().get("hotwords", {})
 
@@ -148,15 +145,13 @@ class OVOSWakeWordEventHandler(AsyncEventHandler):
 
     def __init__(
             self,
-            cli_args: argparse.Namespace,
-            installed_plugins: Set[str],
+            installed_plugins: set[str],
             load_lock: asyncio.Lock,
             *args,
             **kwargs,
     ) -> None:
         super().__init__(*args, **kwargs)
 
-        self.cli_args = cli_args
         self.installed_plugins = installed_plugins
         # One load at a time, for all hotwords. Two hotwords can use one model: the Vosk plugin
         # unpacks it in place, and a second load would read the part that is there. A lock for
@@ -170,13 +165,13 @@ class OVOSWakeWordEventHandler(AsyncEventHandler):
         if self.default_ww not in Configuration().get("hotwords", {}):
             # the OVOS listener accepts "hey mycroft" for the hotword hey_mycroft
             self.default_ww = self.default_ww.replace(" ", "_")
-        self.models: Dict[str, HotWordEngine] = {}
+        self.models: dict[str, HotWordEngine] = {}
         self.active_detectors = [self.default_ww]
         self._audio = bytes()
         # Milliseconds of audio since AudioStart. Clients do not always stamp AudioChunk.
         self._audio_timestamp: int = 0
         # Timestamp of the last report of each wake word in the current stream
-        self._reported: Dict[str, int] = {}
+        self._reported: dict[str, int] = {}
 
         _LOGGER.debug("Client connected: %s", self.client_id)
 
@@ -194,7 +189,7 @@ class OVOSWakeWordEventHandler(AsyncEventHandler):
                 )
             _LOGGER.debug("Loaded model: %s", ww_name)
 
-    def _detect(self, audio: bytes) -> List[str]:
+    def _detect(self, audio: bytes) -> list[str]:
         """Feed the active engines and return the wake words that they found; blocking."""
         found = []
         for name in self.active_detectors:
@@ -286,10 +281,7 @@ class OVOSWakeWordEventHandler(AsyncEventHandler):
                 WakeProgram(
                     name="ovos-wakeword-plugins",
                     description="Wake word detection via OpenVoiceOS plugins",
-                    attribution=Attribution(
-                        name="OpenVoiceOS",
-                        url="https://github.com/OpenVoiceOS/ovos-plugin-manager",
-                    ),
+                    attribution=_ATTRIBUTION,
                     installed=True,
                     version=__version__,
                     models=[
@@ -297,10 +289,7 @@ class OVOSWakeWordEventHandler(AsyncEventHandler):
                             name=ww_name,
                             description=f"wake-word via {ww_cfg.get('module', '?')}",
                             phrase=ww_name.replace("_", " ").title(),
-                            attribution=Attribution(
-                                name="OpenVoiceOS",
-                                url="https://github.com/OpenVoiceOS/ovos-plugin-manager",
-                            ),
+                            attribution=_ATTRIBUTION,
                             installed=True,
                             languages=[
                                 ww_cfg.get("lang", Configuration().get("lang", "en"))
@@ -312,9 +301,6 @@ class OVOSWakeWordEventHandler(AsyncEventHandler):
                 )
             ],
         )
-
-
-# -----------------------------------------------------------------------------
 
 
 def run() -> None:

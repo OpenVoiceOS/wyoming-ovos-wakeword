@@ -5,14 +5,13 @@ Tests the Wyoming event dispatching logic with mocked hotword engines.
 
 import asyncio
 from asyncio import StreamReader, StreamWriter
-from unittest.mock import MagicMock, patch, AsyncMock
+from unittest.mock import MagicMock, patch
 
 import pytest
 from wyoming.audio import AudioChunk, AudioStart, AudioStop
-from wyoming.error import Error
 from wyoming.event import Event
-from wyoming.info import Describe, Info
-from wyoming.wake import Detect, Detection, NotDetected
+from wyoming.info import Describe
+from wyoming.wake import Detect
 
 from wyoming_ovos_wakeword.__main__ import OVOSWakeWordEventHandler
 
@@ -24,9 +23,6 @@ def _streams():
 @pytest.fixture
 def handler():
     reader, writer = _streams()
-
-    class MockArgs:
-        pass
 
     with patch(
         "wyoming_ovos_wakeword.__main__.Configuration"
@@ -42,7 +38,7 @@ def handler():
         }.get(key, default)
 
         h = OVOSWakeWordEventHandler(
-            MockArgs(), {"test_plugin"}, asyncio.Lock(), reader=reader, writer=writer)
+            {"test_plugin"}, asyncio.Lock(), reader=reader, writer=writer)
         return h
 
 

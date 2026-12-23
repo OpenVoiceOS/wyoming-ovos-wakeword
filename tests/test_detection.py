@@ -8,8 +8,7 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 from wyoming.audio import AudioChunk, AudioStart, AudioStop
-from wyoming.event import Event
-from wyoming.wake import Detect, Detection, NotDetected
+from wyoming.wake import Detection
 
 from wyoming_ovos_wakeword.__main__ import OVOSWakeWordEventHandler, main
 
@@ -25,9 +24,6 @@ def _handler(hotwords=None):
             "hey_mycroft": {"module": "test_plugin", "sensitivity": 0.5}
         }
 
-    class MockArgs:
-        pass
-
     with patch(
         "wyoming_ovos_wakeword.__main__.Configuration"
     ) as mock_cfg:
@@ -37,7 +33,7 @@ def _handler(hotwords=None):
         }.get(key, default)
 
         return OVOSWakeWordEventHandler(
-            MockArgs(), {"test_plugin"}, asyncio.Lock(), reader=reader, writer=writer)
+            {"test_plugin"}, asyncio.Lock(), reader=reader, writer=writer)
 
 
 @pytest.mark.asyncio

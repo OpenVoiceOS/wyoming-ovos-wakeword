@@ -9,8 +9,6 @@ from asyncio import StreamReader, StreamWriter
 from unittest.mock import MagicMock, patch
 
 import pytest
-from wyoming.event import Event
-from wyoming.info import Info
 
 from wyoming_ovos_wakeword.__main__ import OVOSWakeWordEventHandler
 
@@ -23,9 +21,6 @@ def _streams():
 async def test_info_contains_all_hotwords():
     """Info response includes every hotword from configuration."""
     reader, writer = _streams()
-
-    class MockArgs:
-        pass
 
     fake_hotwords = {
         "hey_mycroft": {"module": "ovos-ww-plugin-precise-lite", "lang": "en"},
@@ -41,7 +36,7 @@ async def test_info_contains_all_hotwords():
         }.get(key, default)
 
         handler = OVOSWakeWordEventHandler(
-            MockArgs(), {"ovos-ww-plugin-precise-lite", "ovos-ww-plugin-vosk"}, asyncio.Lock(),
+            {"ovos-ww-plugin-precise-lite", "ovos-ww-plugin-vosk"}, asyncio.Lock(),
             reader=reader, writer=writer)
         info = handler._get_info()
 
@@ -60,9 +55,6 @@ async def test_info_empty_hotwords():
     """Info works with no hotwords configured."""
     reader, writer = _streams()
 
-    class MockArgs:
-        pass
-
     with patch(
         "wyoming_ovos_wakeword.__main__.Configuration"
     ) as mock_cfg:
@@ -72,7 +64,7 @@ async def test_info_empty_hotwords():
         }.get(key, default)
 
         handler = OVOSWakeWordEventHandler(
-            MockArgs(), {"ovos-ww-plugin-precise-lite", "ovos-ww-plugin-vosk"}, asyncio.Lock(),
+            {"ovos-ww-plugin-precise-lite", "ovos-ww-plugin-vosk"}, asyncio.Lock(),
             reader=reader, writer=writer)
         info = handler._get_info()
 
