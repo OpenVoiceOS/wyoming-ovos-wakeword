@@ -63,7 +63,7 @@ names replaces the active set with exactly those.
 ## Supported engines
 
 Any plugin that implements `HotWordEngine` from `ovos_plugin_manager.templates.hotwords`, for
-example `ovos-ww-plugin-precise-onnx`, `ovos-ww-plugin-precise-lite`, `ovos-ww-plugin-vosk`,
+example `ovos-ww-plugin-precise-onnx`, `ovos-ww-plugin-vosk`,
 `ovos-ww-plugin-precise` and `ovos-ww-plugin-pocketsphinx`. Install the plugin in the same
 environment as the server. It is not a dependency of the server.
 

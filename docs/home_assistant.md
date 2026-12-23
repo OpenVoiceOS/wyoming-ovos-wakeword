@@ -31,7 +31,7 @@ With `--zeroconf`, Home Assistant finds the server itself. This needs the `zeroc
 Open **Settings > Voice assistants** and select **Add assistant**. Set the **Conversation
 agent**, for example *Home Assistant*, and the **Language**. Then set:
 
-- **Add streaming wake word** in the menu of the dialog, then **Wake word engine**: `ovos-wakeword-plugins`, and **Wake word**: `hey_mycroft`
+- **Add streaming wake word** in the menu of the dialog, then **Wake word engine**: `ovos-wakeword-plugins`, and **Wake word**: `wake-word via ovos-ww-plugin-precise-onnx`. Home Assistant shows the plugin of a wake word and not its name, `hey_mycroft`
 
 Press **Create**. The other parts of the pipeline are in the same dialog.
 

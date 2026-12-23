@@ -45,7 +45,8 @@ the computer that runs the server.
 5. Open **Settings > Voice assistants**, select **Add assistant**, and set:
 
    **Add streaming wake word** in the menu of the dialog, then **Wake word engine**:
-   `ovos-wakeword-plugins`, and **Wake word**: `hey_mycroft`
+   `ovos-wakeword-plugins`, and **Wake word**:
+   `wake-word via ovos-ww-plugin-precise-onnx`
 
 A voice pipeline needs speech-to-text and text-to-speech, and a wake word for hands-free use:
 
