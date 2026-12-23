@@ -8,7 +8,7 @@ see: docs/index.md
 -->
 
 [![MIT License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![Python](https://img.shields.io/badge/python-3.10+-blue.svg)](pyproject.toml)
+[![Python](https://img.shields.io/badge/python-3.11+-blue.svg)](pyproject.toml)
 [![Wyoming](https://img.shields.io/badge/wyoming-1.9+-blueviolet.svg)](https://github.com/OHF-voice/wyoming)
 [![OVOS](https://img.shields.io/badge/OVOS-plugin--manager-ff69b4.svg)](https://github.com/OpenVoiceOS/ovos-plugin-manager)
 
