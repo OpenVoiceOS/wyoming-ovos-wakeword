@@ -16,6 +16,9 @@ uv pip install --python .venv/bin/python --prerelease=allow -e ".[test]"
 .venv/bin/python -m pytest tests -q
 ```
 
+`tests/home_assistant` is skipped without a running Home Assistant. To run it, see
+[ha-testbed](https://github.com/OpenVoiceOS/ha-testbed#use-it-in-a-test).
+
 ## Rules
 
 - Change the command line and `docs/configuration.md` together.
