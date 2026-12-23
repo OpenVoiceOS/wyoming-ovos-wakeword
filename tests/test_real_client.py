@@ -5,6 +5,7 @@ The events are the ones of the wake word entity of Home Assistant.
 
 import asyncio
 import json
+import socket
 import subprocess
 import sys
 import time
@@ -154,3 +155,14 @@ def test_zeroconf_without_its_package_stops_the_start_with_the_remedy(server_env
     assert result.returncode == 1
     assert result.stderr.splitlines()[-1] == (
         "--zeroconf needs the zeroconf package: pip install 'wyoming[zeroconf]'")
+
+
+def test_a_port_in_use_stops_the_start_with_the_address(server_env):
+    with socket.create_server(("127.0.0.1", 0)) as other:
+        uri = f"tcp://127.0.0.1:{other.getsockname()[1]}"
+        result = subprocess.run(
+            [sys.executable, "-m", "wyoming_ovos_wakeword", "--uri", uri],
+            env=server_env(config()), capture_output=True, text=True, timeout=60)
+    assert result.returncode == 1
+    assert result.stderr.splitlines()[-1].startswith(f"Cannot listen on {uri}: ")
+    assert "Traceback" not in result.stderr

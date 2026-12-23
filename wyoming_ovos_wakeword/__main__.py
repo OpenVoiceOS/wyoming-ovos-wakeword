@@ -81,7 +81,7 @@ async def main() -> None:
     if not _available_hotwords(installed_plugins):
         _LOGGER.warning("No hotword of the configuration has an installed plugin")
 
-    _LOGGER.info("Ready")
+    _LOGGER.info("Starting on %s", args.uri)
 
     server = AsyncServer.from_uri(args.uri)
 
@@ -116,6 +116,8 @@ async def main() -> None:
         await server.run(make_handler)
     except (KeyboardInterrupt, asyncio.CancelledError):
         pass
+    except OSError as error:
+        sys.exit(f"Cannot listen on {args.uri}: {error.strerror}")
 
 
 def _available_hotwords(installed_plugins: set[str]) -> dict[str, dict]:
