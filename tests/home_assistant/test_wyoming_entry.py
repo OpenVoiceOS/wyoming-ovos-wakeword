@@ -69,7 +69,11 @@ class Socket:
         self.socket.send(json.dumps({"id": self.number, **command}))
 
     def read(self):
-        return json.loads(self.socket.recv())
+        """The next message for the last command. An earlier pipeline can still send an error after its end."""
+        while True:
+            message = json.loads(self.socket.recv())
+            if message["id"] == self.number:
+                return message
 
     def ask(self, **command):
         self.send(**command)
