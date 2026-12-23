@@ -1,4 +1,11 @@
 # Wyoming protocol
+<!-- agent-hint
+covers: the Wyoming events that the server reads and sends
+source: wyoming_ovos_wakeword/__main__.py
+generated: no
+verify: grep -v '^verify:' docs/protocol.md | grep -q 'NotDetected' && grep -q 'NotDetected' wyoming_ovos_wakeword/__main__.py
+see: index.md
+-->
 
 ## Detection flow
 

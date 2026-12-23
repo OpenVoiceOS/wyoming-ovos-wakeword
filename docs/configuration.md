@@ -1,4 +1,11 @@
 # Configuration
+<!-- agent-hint
+covers: the command line flags and the plugin settings
+source: wyoming_ovos_wakeword/__main__.py
+generated: no
+verify: diff <(grep -o 'add_argument("--[a-z-]*\|^ *"--[a-z-]*",' wyoming_ovos_wakeword/__main__.py | grep -o -- '--[a-z-]*' | sort) <(grep -o '^| `--[a-z-]*' docs/configuration.md | grep -o -- '--[a-z-]*' | sort)
+see: home_assistant.md
+-->
 
 CLI flags configure the bridge itself. The **wake words** come from
 `mycroft.conf` (the standard OVOS config stack), read at startup.
@@ -11,9 +18,10 @@ CLI flags configure the bridge itself. The **wake words** come from
 | `--zeroconf` | No | disabled | announce over mDNS/zeroconf (optional service name, default `ovos-ww-plugin`) |
 | `--debug` | No | `False` | DEBUG-level logging |
 | `--log-format` | No | `%(levelname)s:%(name)s:%(message)s` | Python log format |
-| `--version` | No | — | print version and exit |
+| `--version` | No | none | print the version and exit |
 
-`--zeroconf` requires a `tcp://` URI. The service registers as
+`--zeroconf` requires a `tcp://` URI and the `zeroconf` package
+(`pip install "wyoming[zeroconf]"`). The service registers as
 `_wyoming._tcp.local.`.
 
 ## Wake words
@@ -30,9 +38,8 @@ wake word is created the first time it is activated.
   },
   "hotwords": {
     "hey_mycroft": {
-      "module": "ovos-ww-plugin-precise-lite",
-      "model": "https://github.com/OpenVoiceOS/precise-lite-models/raw/master/wakewords/en/hey_mycroft.tflite",
-      "expected_duration": 3,
+      "module": "ovos-ww-plugin-precise-onnx",
+      "model": "https://github.com/OpenVoiceOS/precise-lite-models/raw/master/wakewords/en/hey_mycroft.onnx",
       "trigger_level": 3,
       "sensitivity": 0.5,
       "listen": true
@@ -55,10 +62,10 @@ names replaces the active set with exactly those.
 
 ## Supported engines
 
-Any plugin implementing `HotWordEngine` from
-`ovos_plugin_manager.templates.hotwords`, e.g. `ovos-ww-plugin-precise-lite`,
-`ovos-ww-plugin-vosk`, `ovos-ww-plugin-precise`, `ovos-ww-plugin-pocketsphinx`.
-Install the engine alongside the bridge. It does not install automatically.
+Any plugin that implements `HotWordEngine` from `ovos_plugin_manager.templates.hotwords`, for
+example `ovos-ww-plugin-precise-onnx`, `ovos-ww-plugin-vosk`,
+`ovos-ww-plugin-precise` and `ovos-ww-plugin-pocketsphinx`. Install the plugin in the same
+environment as the server. It is not a dependency of the server.
 
 ---
 [Home](index.md) · [Home Assistant →](home_assistant.md)
